@@ -348,3 +348,4 @@ input[type=date]{color-scheme:dark}
 .mnav .btn,.mnav li a{min-height:44px}
 body.menu-open{overflow:hidden}
 .prod .btn{min-height:44px}
+.card h2.h3{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5em}

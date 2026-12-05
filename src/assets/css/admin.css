@@ -78,3 +78,4 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 
 @media (max-width:1023px){#side-nav a{min-height:44px;display:flex;align-items:center}.btn--sm{min-height:44px}}
 @media (max-width:1023px){a.link.small{display:inline-flex;align-items:center;min-height:44px}}
+:root{--ink-3:#5b6170}
