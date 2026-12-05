@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin – Mobile Repair Hub</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="adm">
+<a class="skip" href="#app">Skip to content</a>
+<div id="login" class="login" hidden>
+  <form class="login__card" id="login-form" novalidate>
+    <span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5h3"/><path d="m10 12.5 1.6 1.6L14.5 11"/></svg></span>
+    <h1>Mobile Repair Hub admin</h1>
+    <p class="muted">Enter the admin PIN to continue.</p>
+    <div class="fld"><label for="pin">Admin PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="64"></div>
+    <p class="form__msg err" id="login-msg" role="alert"></p>
+    <button class="btn btn--iris" type="submit" style="width:100%">Sign in</button>
+    <a class="link small" href="/">← Back to website</a>
+  </form>
+</div>
+<div id="app" class="app" hidden tabindex="-1">
+  <aside class="side" id="side">
+    <div class="side__brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 5h3"/><path d="m10 12.5 1.6 1.6L14.5 11"/></svg></span><span><b>Repair Hub</b><small>Admin</small></span></div>
+    <nav id="side-nav" aria-label="Admin sections"></nav>
+    <div class="side__foot"><a class="link small" href="/" target="_blank" rel="noopener">View website ↗</a><button class="btn btn--ghost btn--sm" id="logout" type="button">Sign out</button></div>
+  </aside>
+  <div class="main">
+    <header class="top"><button class="btn btn--ghost btn--sm side-toggle" id="side-toggle" type="button" aria-controls="side" aria-expanded="false">Menu</button><h1 id="view-title">Overview</h1><div class="top__act" id="top-act"></div></header>
+    <section id="view" class="view" aria-live="polite"></section>
+  </div>
+</div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer__bg" data-close></div>
+  <div class="drawer__panel"><header class="drawer__head"><h2 id="drawer-title">Record</h2><button class="btn btn--ghost btn--sm" type="button" data-close>Close</button></header><div class="drawer__body" id="drawer-body"></div></div>
+</div>
+<script src="/assets/js/admin.js" defer></script>
+</body>
+</html>
