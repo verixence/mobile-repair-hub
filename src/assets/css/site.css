@@ -87,7 +87,7 @@ p{margin:0 0 1em}
 .mnav li a svg{width:18px;height:18px;color:var(--ink-3)}
 .mnav__ctas{display:grid;gap:10px;margin-top:22px}
 .mnav__by{margin-top:18px;font-size:.85rem;color:var(--ink-3)}
-@media (max-width:1439px){.hdr__cta .btn--ghost{display:none}.nav a,.nav__drop>button{padding:9px 8px;font-size:.86rem}}
+@media (max-width:1559px){.hdr__cta .btn--ghost{display:none}.nav a,.nav__drop>button{padding:9px 8px;font-size:.86rem}}
 @media (max-width:1320px){.nav{display:none}.burger{display:inline-flex}.hdr__cta{margin-left:0}}
 @media (max-width:560px){.hdr__cta{display:none}.brand__name{font-size:.98rem}}
 body.menu-open{overflow:hidden}

@@ -37,14 +37,27 @@ let lastSY = 0;
 const onScroll = () => { const y = scrollY; hdr && hdr.classList.toggle("is-scrolled", y > 8); hdr && hdr.classList.toggle("is-hidden", y > 400 && y > lastSY + 2 && !document.body.classList.contains("menu-open")); if (y < lastSY - 2) hdr && hdr.classList.remove("is-hidden"); lastSY = y; const pr = $(".progress i"); if (pr) pr.style.transform = `scaleX(${Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - innerHeight))})`; };
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
 const mnav = $("#mnav"), burger = $(".burger");
+const INERT = () => $$("main#main, footer.ftr, .wa-fab, #hdr, .progress");
+const focusables = () => $$('a[href],button:not([disabled])', mnav).filter((e) => e.offsetParent !== null || e === document.activeElement);
 const openMenu = (open) => {
   if (!mnav) return;
-  if (open) { mnav.hidden = false; requestAnimationFrame(() => mnav.classList.add("is-open")); lenis && lenis.stop(); }
-  else { mnav.classList.remove("is-open"); setTimeout(() => { if (!mnav.classList.contains("is-open")) mnav.hidden = true; }, 420); lenis && lenis.start(); }
-  document.body.classList.toggle("menu-open", open);
-  burger && burger.setAttribute("aria-expanded", String(open));
-  if (open) { const c = $(".mnav__close"); c && c.focus(); }
+  if (open) {
+    mnav.hidden = false; lenis && lenis.stop();
+    document.body.classList.add("menu-open"); burger && burger.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => { mnav.classList.add("is-open"); INERT().forEach((n) => n.setAttribute("inert", "")); requestAnimationFrame(() => { const c = $(".mnav__close"); c && c.focus({ preventScroll: true }); }); });
+  } else {
+    mnav.classList.remove("is-open"); INERT().forEach((n) => n.removeAttribute("inert"));
+    setTimeout(() => { if (!mnav.classList.contains("is-open")) mnav.hidden = true; }, 420); lenis && lenis.start();
+    document.body.classList.remove("menu-open"); burger && burger.setAttribute("aria-expanded", "false");
+  }
 };
+mnav && mnav.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const f = focusables(); if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === a || !mnav.contains(document.activeElement))) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && (document.activeElement === z || !mnav.contains(document.activeElement))) { e.preventDefault(); a.focus(); }
+});
 burger && burger.addEventListener("click", () => openMenu(true));
 $(".mnav__close") && $(".mnav__close").addEventListener("click", () => { openMenu(false); burger && burger.focus(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mnav && mnav.classList.contains("is-open")) { openMenu(false); burger && burger.focus(); } });
@@ -134,15 +147,22 @@ function mountPage(main, first) {
         const skew = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3" });
         ScrollTrigger.create({ trigger: m, start: "top bottom", end: "bottom top", onUpdate: (s) => { const v = gsap.utils.clamp(-12, 12, s.getVelocity() / -300); skew(v); tl.timeScale(1 + Math.min(4, Math.abs(v) / 2)); } , onLeave: () => tl.pause(), onEnterBack: () => tl.play(), onEnter: () => tl.play(), onLeaveBack: () => tl.pause() });
       });
-      // horizontal pinned sections
-      if (wideQ.matches) $$("[data-hscroll]", main).forEach((sec) => {
-        const track = $(".hs__track", sec); if (!track) return;
-        sec.classList.add("hs--pinned");
-        const dist = () => Math.max(0, track.scrollWidth - innerWidth + 48);
-        const tw = gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: (s) => { sec.style.setProperty("--hp", s.progress.toFixed(3)); fx.tick(); } } });
-        $$(".hs__panel", track).forEach((p) => { const inner = $(".hs__media", p); if (inner) gsap.fromTo(inner, { xPercent: 12 }, { xPercent: -12, ease: "none", scrollTrigger: { trigger: p, containerAnimation: tw, start: "left right", end: "right left", scrub: true } }); });
-        sec._hs = tw;
+      // horizontal pinned sections (desktop only; swipe carousel below 900px). matchMedia re-builds on resize/orientation.
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 900px)", () => {
+        const made = [];
+        $$("[data-hscroll]", main).forEach((sec) => {
+          const track = $(".hs__track", sec); if (!track) return;
+          sec.classList.add("hs--pinned");
+          const dist = () => Math.max(0, track.scrollWidth - innerWidth + 48);
+          const tw = gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: (s) => { sec.style.setProperty("--hp", s.progress.toFixed(3)); fx.tick(); } } });
+          $$(".hs__panel", track).forEach((p) => { const inner = $(".hs__media", p); if (inner) gsap.fromTo(inner, { xPercent: 12 }, { xPercent: -12, ease: "none", scrollTrigger: { trigger: p, containerAnimation: tw, start: "left right", end: "right left", scrub: true } }); });
+          sec._hs = tw; made.push(sec);
+        });
+        return () => made.forEach((sec) => { sec.classList.remove("hs--pinned"); sec._hs = null; sec.style.removeProperty("--hp"); const t = $(".hs__track", sec); t && (t.style.transform = ""); });
       });
+      mm.add("(max-width: 899px)", () => { $$("[data-hscroll] .hs__track", main).forEach((t) => (t.scrollLeft = 0)); $$("[data-hscroll]", main).forEach((sec) => { const t = $(".hs__track", sec); const f = () => { const m = Math.max(1, t.scrollWidth - t.clientWidth); sec.style.setProperty("--hp", (t.scrollLeft / m).toFixed(3)); }; t.addEventListener("scroll", f, { passive: true }); f(); }); });
+      scenes.push({ destroy: () => mm.revert() });
       // magnetic buttons
       if (fine) $$(".btn--mag, .ctas .btn", main).forEach((b) => {
         const xt = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3" }), yt = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3" });
@@ -181,6 +201,7 @@ function goHash(hash) {
     const max = Math.max(1, track.scrollWidth - innerWidth + 48); const pr = Math.min(1, Math.max(0, (el.offsetLeft - 48) / max));
     const y = st.start + (st.end - st.start) * pr; lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo0(y); return;
   }
+  if (sec && !sec._hs) { const track = $(".hs__track", sec); if (track) track.scrollTo({ left: Math.max(0, el.offsetLeft - 16), behavior: reduce ? "auto" : "smooth" }); scrollTo(sec, { offset: -70 }); return; }
   scrollTo(el);
 }
 

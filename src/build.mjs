@@ -406,7 +406,7 @@ pages.push(page({
   + `<section class="sec--tight" style="padding-top:0"><div class="wrap">
 <div class="cat-tools"><div class="search">${I.search}<label class="sr-only" for="cat-q">Search accessories</label><input id="cat-q" type="search" placeholder="Search chargers, SSDs, cables…" autocomplete="off"></div>
 <div class="seg" role="group" aria-label="Filter by category"><button type="button" aria-pressed="true" data-g="">All</button>${ACCESSORY_SEED.map(([g]) => `<button type="button" aria-pressed="false" data-g="${esc(g)}">${esc(g.replace(" accessories", ""))}</button>`).join("")}</div></div>
-<div class="grid g4" id="catalog" aria-live="polite"></div>
+<h2 class="sr-only">Product catalogue</h2><div class="grid g4" id="catalog" aria-live="polite"></div>
 <p class="muted small" id="cat-empty" hidden>No matching items. Send us an enquiry anyway — we may be able to source it.</p>
 <div class="tray" id="tray"><span><b id="tray-count">0 items</b> in your enquiry</span><a class="btn btn--light btn--sm" href="#enquiry">Send enquiry</a></div>
 </div></section>

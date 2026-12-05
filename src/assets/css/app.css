@@ -300,6 +300,7 @@ input[type=date]{color-scheme:dark}
 @media (max-width:900px){.process__line i{transform:scaleY(var(--p));transform-origin:0 0}}
 .split--duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,28px)}
 @media (max-width:899px){.split--duo{grid-template-columns:1fr}}
+.duo .hud-corners{inset:10px}
 .duo{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:clamp(26px,4vw,48px);border-radius:30px;background:var(--glass);border:1px solid var(--glass-b);text-decoration:none;color:#fff;overflow:hidden;transform-style:preserve-3d;min-height:340px;isolation:isolate}
 .duo::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(179,166,255,.18),transparent 60%);opacity:0;transition:opacity .4s}
 .duo:hover::before{opacity:1}
@@ -326,3 +327,24 @@ input[type=date]{color-scheme:dark}
 .process__step small{color:#b3a6ff}
 .hdr .brand__name{display:inline-block;padding:5px 0 3px}
 .brand__by{display:inline-block;padding:3px 0}
+
+/* ---- tap targets (>=44px) on touch / narrow layouts ---- */
+.brand__name,.brand__by a,.crumbs a,.hs__link,.sc-dots button{position:relative}
+.brand__name::after,.brand__by a::after,.crumbs a::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+.sc-dots button::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+@media (max-width:1023px),(pointer:coarse){
+  .btn--sm{min-height:44px}
+  .seg button,.anchor-nav a{min-height:44px}
+  .ftr li a,.ftr__bottom a,.link,.big-link,.ftr .brand{display:inline-flex;align-items:center;min-height:44px}
+  .ftr .socials a{width:44px;height:44px}
+  .ftr li{margin:0}
+  .crumbs a{display:inline-block;padding:10px 0}
+  .tray .btn{min-height:44px}
+  .qty button{width:44px;height:44px}
+  .thumbs button{width:32px;height:32px}
+}
+@media (max-width:640px){.sc-dots{display:none}.sc-ctrl{justify-content:flex-start}}
+/* menu: focus + scroll lock */
+.mnav .btn,.mnav li a{min-height:44px}
+body.menu-open{overflow:hidden}
+.prod .btn{min-height:44px}
