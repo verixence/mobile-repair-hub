@@ -286,7 +286,7 @@ function mountPicker(main) {
 
 /* ---------------- router + transitions ---------------- */
 const pt = $(".pt");
-let busy = false;
+let busy = false, pending = null;
 const isSpa = (url) => url.origin === location.origin && !/^\/(admin|api)(\/|$|\.)/.test(url.pathname) && !/\.(\w{2,5})$/.test(url.pathname.replace(/\.html$/, ""));
 async function wipe(dir, label) {
   if (!pt || reduce) return;
@@ -311,7 +311,7 @@ function syncHead(doc) {
   $$(".nav__drop > button").forEach((b) => b.addEventListener("click", () => { const d = b.parentElement; const o = !d.classList.contains("is-open"); d.classList.toggle("is-open", o); b.setAttribute("aria-expanded", String(o)); }));
 }
 async function navigate(url, push) {
-  if (busy) return; busy = true;
+  if (busy) { pending = [url, push]; return; } busy = true;
   closeDrops(); if (mnav && mnav.classList.contains("is-open")) openMenu(false);
   const label = (Array.from(document.querySelectorAll(`a[href="${url.pathname}"]`)).map((a) => a.textContent.trim()).find((t) => t && t.length < 40)) || "";
   const req = fetch(url.pathname + url.search, { credentials: "same-origin" }).then((r) => (r.ok || r.status === 404 ? r.text() : Promise.reject(r.status)));
@@ -335,7 +335,7 @@ async function navigate(url, push) {
     if (url.hash) setTimeout(() => goHash(url.hash), 60);
     imported.focus({ preventScroll: true });
   } catch (e) { location.href = url.href; return; }
-  finally { busy = false; }
+  finally { busy = false; if (pending) { const [u, pu] = pending; pending = null; navigate(u, pu); } }
 }
 document.addEventListener("click", (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -352,7 +352,7 @@ document.addEventListener("click", (e) => {
   }
   e.preventDefault(); navigate(url, true);
 });
-addEventListener("popstate", () => { const u = new URL(location.href); if (busy) { location.reload(); return; } if ($("main#main") && $("main#main").dataset.path === u.pathname + u.search) { if (u.hash) goHash(u.hash); return; } navigate(u, false); });
+addEventListener("popstate", () => { const u = new URL(location.href); if ($("main#main") && $("main#main").dataset.path === u.pathname + u.search) { if (u.hash) goHash(u.hash); return; } navigate(u, false); });
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 /* ---------------- preloader ---------------- */

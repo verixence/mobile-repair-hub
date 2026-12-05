@@ -156,7 +156,7 @@ for (const [ctx, label] of [[desk, "Desktop"], [phone, "iPhone"]]) {
   ok(`${label} SPA nav without reload`, st.mark === 1 && st.canon.endsWith("/contact") && st.t.startsWith("Contact"), JSON.stringify(st));
   await p.click('form[data-form="feedback"] button[type=submit]'); await p.waitForTimeout(400);
   ok(`${label} form handler bound after SPA nav`, (await p.locator('form[data-form="feedback"] .form__msg').textContent()).includes("Please fill in"));
-  await p.goBack(); await p.waitForFunction(() => document.querySelector("main#main").dataset.page === "home", null, { timeout: 10000 });
+  await p.goBack(); await p.waitForFunction(() => document.querySelector("main#main").dataset.page === "home", null, { timeout: 10000 }); await p.waitForTimeout(1500);
   await p.locator('[data-pick][data-id="ipad"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(700); await p.click('[data-pick][data-id="ipad"]', { force: true });
   await p.waitForFunction(() => location.pathname === "/book-repair", null, { timeout: 10000 }); await p.waitForTimeout(1500);
   const v = await p.evaluate(() => [document.querySelector("[name=brand]").value, document.querySelector("[name=model]").value, window.__mark]);
