@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Mobile Repair Hub – Powered by Amersphere. Public website, repair tracking and admin dashboard.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node src/build.mjs",
     "dev": "node tests/dev-server.mjs",
@@ -15,7 +17,11 @@
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/sora": "^5.2.8",
+    "esbuild": "^0.25.0",
+    "gsap": "^3.12.7",
+    "lenis": "^1.2.3",
     "playwright": "1.65.1",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "three": "^0.170.0"
   }
 }

@@ -29,12 +29,46 @@
   $$(".nav__drop > button").forEach((b) => b.addEventListener("click", () => { const d = b.parentElement; const o = !d.classList.contains("is-open"); d.classList.toggle("is-open", o); b.setAttribute("aria-expanded", String(o)); }));
   document.addEventListener("click", (e) => { $$(".nav__drop.is-open").forEach((d) => { if (!d.contains(e.target)) { d.classList.remove("is-open"); $("button", d).setAttribute("aria-expanded", "false"); } }); });
 
-  /* reveal */
+  /* motion + 3D (progressive enhancement) */
+  const V = document.documentElement.dataset.v || "1";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rv = $$(".rv");
-  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-    rv.forEach((n, i) => { n.style.transitionDelay = `${Math.min(i % 4, 3) * 60}ms`; io.observe(n); });
-  } else rv.forEach((n) => n.classList.add("in"));
+  const plainReveal = () => {
+    if ("IntersectionObserver" in window && !reduce) {
+      const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+      $$(".rv").forEach((n) => io.observe(n));
+    } else $$(".rv").forEach((n) => n.classList.add("in"));
+    $$(".process__step").forEach((n) => n.classList.add("on"));
+    $$(".process__line i").forEach((n) => n.style.setProperty("--p", 1));
+  };
+  if (reduce) { document.documentElement.classList.add("no-motion"); plainReveal(); }
+  else {
+    const safety = setTimeout(() => $$(".rv").forEach((n) => n.classList.add("in")), 2500);
+    import(`/assets/js/motion.js?v=${V}`).then((m) => { m.start(); clearTimeout(safety); }).catch(() => { clearTimeout(safety); plainReveal(); });
+  }
+
+  const stage = $(".h3d-stage");
+  if (stage && !reduce) {
+    const conn = navigator.connection || {};
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    const wide = matchMedia("(min-width: 900px)").matches;
+    const webgl = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
+    const lite = coarse || !wide || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    if (webgl && !conn.saveData) {
+      let started = false;
+      const go = () => {
+        if (started) return; started = true;
+        ["scroll", "touchstart", "pointerdown", "keydown"].forEach((ev) => window.removeEventListener(ev, go));
+        import(`/assets/js/hero3d.js?v=${V}`).then((m) => {
+          const api = m.init($(".h3d-canvas", stage), { lite, labels: wide ? $(".h3d-labels", stage) : null, offsetRight: wide, onLost: () => stage.classList.remove("h3d-on") });
+          if (api) requestAnimationFrame(() => stage.classList.add("h3d-on"));
+        }).catch(() => {});
+      };
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+      const kick = () => { if (wide && !coarse) idle(go, { timeout: 1500 }); else { ["scroll", "touchstart", "pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, go, { passive: true, once: true })); setTimeout(() => idle(go, { timeout: 2000 }), 3500); } };
+      if (document.readyState === "complete") kick(); else window.addEventListener("load", kick, { once: true });
+    }
+  }
 
   $$("[data-wa]").forEach((a) => a.addEventListener("click", () => gaEvent("whatsapp_click", { location: location.pathname })));
 

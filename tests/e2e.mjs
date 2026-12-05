@@ -24,7 +24,7 @@ async function overflow(ctx, label, width) {
     await p.waitForTimeout(150);
     const info = await p.evaluate((w) => {
       const sw = document.documentElement.scrollWidth;
-      const off = []; for (const el of document.querySelectorAll("body *")) { const cs = getComputedStyle(el); if (cs.position === "fixed" || el.closest(".mnav,[hidden],.hp,.skip,.sr-only,.anchor-nav,.tbl-wrap")) continue; const b = el.getBoundingClientRect(); if (b.width && b.right > w + 1) off.push(el.tagName + "." + el.className); }
+      const off = []; for (const el of document.querySelectorAll("body *")) { const cs = getComputedStyle(el); if (cs.position === "fixed" || el.closest(".mnav,[hidden],.hp,.skip,.sr-only,.anchor-nav,.tbl-wrap")) continue; const b = el.getBoundingClientRect(); if (!(b.width && b.right > w + 1)) continue; let clipped = false; for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (/(hidden|clip)/.test(s.overflowX) && a.getBoundingClientRect().right <= w + 1) { clipped = true; break; } } if (!clipped) off.push(el.tagName + "." + el.className); }
       const skip = document.querySelector(".skip"); const sl = skip ? getComputedStyle(skip).left : "";
       return { sw, off: off.slice(0, 3), skipLeft: sl };
     }, width);
