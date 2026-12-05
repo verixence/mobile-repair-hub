@@ -15,6 +15,15 @@ const PHONES = [["+91 96529 81462", "+919652981462"], ["+91 90634 44782", "+9190
 const MAPS_EMBED = "https://www.google.com/maps?q=Hyderabad,+Telangana,+India&z=11&output=embed";
 const MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=Hyderabad%2C+Telangana%2C+India";
 const V = Date.now().toString(36);
+const MEDIA = JSON.parse(fs.readFileSync(path.join(ROOT, "src/media/media.json"), "utf8")).slots;
+// Media slot → <figure>. Images render through the WebGL FX layer (liquid hover + RGB shift); videos play muted inline.
+function media(id, cls = "", sizes = "(max-width: 899px) 92vw, 46vw", eager = false) {
+  const m = MEDIA[id]; if (!m) return "";
+  const [w, h] = m.size || [1400, 1400];
+  if (m.type === "video") return `<figure class="media media--v ${cls}"><video src="/assets/media/${m.file}" ${m.poster ? `poster="/assets/media/${m.poster}"` : ""} muted loop playsinline autoplay preload="none" aria-label="${esc(m.alt || "")}"></video></figure>`;
+  const f = m.file || `${id}.webp`, f7 = m.file720 || (m.file ? "" : `${id}-720.webp`);
+  return `<figure class="fx media ${cls}"${m.alt ? "" : ' aria-hidden="true"'}><img src="/assets/media/${f}"${f7 ? ` srcset="/assets/media/${f7} 720w, /assets/media/${f} ${w}w" sizes="${sizes}"` : ""} width="${w}" height="${h}" alt="${esc(m.alt || "")}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
+}
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const NAV = [
@@ -89,9 +98,9 @@ function footer() {
       <p class="small">Apple and Android repairs, IT equipment rentals, emergency phone rentals and accessories — Hyderabad, India.</p>
       <div class="socials"><a href="${WA}" target="_blank" rel="noopener" aria-label="WhatsApp">${I.whatsapp}</a><a href="${INSTA}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a></div>
     </div>
-    <div><h4>Repairs</h4><ul><li><a href="/apple-repairs">Apple Repairs</a></li><li><a href="/mobile-repairs">Samsung &amp; Android</a></li><li><a href="/book-repair">Book a Repair</a></li><li><a href="/track-repair">Track your repair</a></li></ul></div>
-    <div><h4>Rentals &amp; store</h4><ul><li><a href="/it-equipment-rentals">IT Equipment Rentals</a></li><li><a href="/emergency-phone-rentals">Emergency Phone Rentals</a></li><li><a href="/scanner-rentals">Scanner Rentals</a></li><li><a href="/accessories">Accessories Store</a></li><li><a href="/corporate-solutions">Corporate Solutions</a></li></ul></div>
-    <div><h4>Contact</h4><ul>${PHONES.map(([d, t]) => `<li><a href="tel:${t}">${d}</a></li>`).join("")}<li><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="${INSTA}" target="_blank" rel="noopener">Instagram</a></li><li>Hyderabad, India</li><li><a href="/about">About Us</a> · <a href="/contact">Contact Us</a></li></ul></div>
+    <div><h2 class="ftr__h">Repairs</h2><ul><li><a href="/apple-repairs">Apple Repairs</a></li><li><a href="/mobile-repairs">Samsung &amp; Android</a></li><li><a href="/book-repair">Book a Repair</a></li><li><a href="/track-repair">Track your repair</a></li></ul></div>
+    <div><h2 class="ftr__h">Rentals &amp; store</h2><ul><li><a href="/it-equipment-rentals">IT Equipment Rentals</a></li><li><a href="/emergency-phone-rentals">Emergency Phone Rentals</a></li><li><a href="/scanner-rentals">Scanner Rentals</a></li><li><a href="/accessories">Accessories Store</a></li><li><a href="/corporate-solutions">Corporate Solutions</a></li></ul></div>
+    <div><h2 class="ftr__h">Contact</h2><ul>${PHONES.map(([d, t]) => `<li><a href="tel:${t}">${d}</a></li>`).join("")}<li><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="${INSTA}" target="_blank" rel="noopener">Instagram</a></li><li>Hyderabad, India</li><li><a href="/about">About Us</a> · <a href="/contact">Contact Us</a></li></ul></div>
   </div>
   <div class="ftr__bottom"><span>© <span data-year>2026</span> Mobile Repair Hub. All rights reserved.</span><span>Powered by <a href="${PARENT}" target="_blank" rel="noopener">Amersphere</a></span></div>
 </div></footer>
@@ -129,18 +138,24 @@ function page({ file, url, title, desc, body, cur = url, ld = [], crumbs, robots
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${HOST}/assets/img/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/img/icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=${V}">
-<script>document.documentElement.classList.remove("no-js")</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=${V}"><link rel="stylesheet" href="/assets/css/app.css?v=${V}">
+<link rel="modulepreload" href="/assets/js/app/app.js?v=${V}">
+<script>document.documentElement.classList.remove("no-js");try{if(sessionStorage.getItem("mrh_pl"))document.documentElement.classList.add("pl-seen")}catch(e){}</script>
 ${ga}
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>
 </head>
 <body>
+<div class="pl" aria-hidden="true"><div class="pl__in"><div class="pl__hud"><span>MRH//SYS</span><span>HYD · IN</span></div><div class="pl__word">Repair. Rent. Connect.</div><div class="pl__meta"><span class="pl__n">000</span><span class="pl__bar"><i></i></span><span>Mobile Repair Hub</span></div></div></div>
+<div class="pt" hidden aria-hidden="true"><div class="pt__layer pt__layer--a"></div><div class="pt__layer pt__layer--b"><div class="pt__grid"></div><div class="pt__brand">Mobile Repair Hub</div><div class="pt__label"></div></div></div>
+<div class="progress" aria-hidden="true"><i></i></div>
 ${header(cur)}
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" data-page="${esc(url === "/" ? "home" : url.slice(1))}">
 ${body}
+${scripts}
 </main>
 ${footer()}
-<script src="/assets/js/site.js?v=${V}" defer></script>${scripts}
+<script type="module" src="/assets/js/app/app.js?v=${V}"></script>
+<noscript><style>.pl{display:none}</style></noscript>
 </body>
 </html>
 `;
@@ -149,9 +164,13 @@ ${footer()}
   return { url, robots };
 }
 
-const phero = (eyebrow, h1, lede, crumbs, extra = "", night = false) => `<section class="phero${night ? " phero--night" : ""}"><span class="phero__orb" aria-hidden="true"></span><span class="phero__orb phero__orb--b" aria-hidden="true"></span><div class="wrap">
-<ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join("")}</ol>
-<p class="eyebrow" style="margin-top:22px">${eyebrow}</p><h1>${h1}</h1><p class="lede">${lede}</p>${extra}</div></section>`;
+const PHERO_MEDIA = { "/apple-repairs": "svc-apple", "/mobile-repairs": "svc-android", "/it-equipment-rentals": "svc-rentals", "/emergency-phone-rentals": "svc-emergency", "/scanner-rentals": "svc-scanner", "/accessories": "svc-accessories", "/corporate-solutions": "svc-corporate", "/about": "page-about", "/contact": "page-contact", "/book-repair": "svc-laptop", "/track-repair": "page-track" };
+const phero = (eyebrow, h1, lede, crumbs, extra = "", night = false) => { const mid = PHERO_MEDIA[crumbs[crumbs.length - 1][1]]; return `<section class="phero phero--x${mid ? " phero--media" : ""}"><div class="phero__grid" aria-hidden="true"></div><span class="phero__orb" aria-hidden="true"></span><span class="phero__orb phero__orb--b" aria-hidden="true"></span>
+<div class="wrap phero__in"><div class="phero__copy">
+<ol class="crumbs hero-fade" aria-label="Breadcrumb"><li><a href="/">Home</a></li>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join("")}</ol>
+<p class="eyebrow hud-eyebrow hero-fade"><i></i>${eyebrow}</p><h1 data-split>${h1}</h1><p class="lede hero-fade">${lede}</p>${extra ? `<div class="hero-fade">${extra}</div>` : ""}</div>
+${mid ? `<div class="phero__media" data-parallax="-8"><span class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${media(mid, "phero__fig", "(max-width: 899px) 92vw, 42vw", true)}<span class="phero__tagline" aria-hidden="true">REPAIR · RENT · CONNECT</span></div>` : ""}
+</div><div class="phero__scan" aria-hidden="true"></div></section>`; };
 const band = (h, p, ctas) => `<section class="sec--tight"><div class="wrap"><div class="band rv"><div><h2>${h}</h2><p>${p}</p></div><div class="ctas">${ctas}</div></div></div></section>`;
 const priceNote = `<span class="price-note">${I.info}Pricing: contact for quote</span>`;
 
@@ -225,6 +244,24 @@ const heroArt = `<div class="stage" aria-hidden="true"><div class="stage__glow">
 <div class="chip chip--b"><i>${I.check}</i><span>Ready for pickup<small>iPhone · Screen replacement</small></span></div>
 </div>`;
 
+/* ---------- device picker + 3D showcase ---------- */
+const PICKS = [
+  ["iphone", "iPhone", "Apple", "iPhone", I.iphone], ["macbook", "MacBook", "Apple", "MacBook", I.macbook], ["ipad", "iPad", "Apple", "iPad", I.ipad], ["imac", "iMac", "Apple", "iMac", I.imac],
+  ["watch", "Apple Watch", "Apple", "Apple Watch", I.watch], ["airpods", "AirPods", "Apple", "AirPods", I.airpods], ["samsung", "Samsung", "Samsung", "", I.android], ["pixel", "Google Pixel", "Google Pixel", "Pixel", I.android],
+  ["oneplus", "OnePlus", "OnePlus", "", I.android], ["android", "Other Android", "Other", "Android phone", I.android], ["laptop", "Windows laptop", "Other", "Laptop", I.laptop],
+];
+const picker = () => `<div class="picker" data-picker role="group" aria-label="Choose your device">${PICKS.map(([id, label, brand, model, ic], i) => `<button type="button" class="pick rv" data-pick data-id="${id}" data-label="${esc(label)}" data-brand="${esc(brand)}" data-model="${esc(model)}" aria-pressed="false" data-cursor="Pick"><span class="pick__n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="pick__ico" aria-hidden="true">${ic}</span><b>${label}</b><span class="pick__go" aria-hidden="true">${I.arrow}</span></button>`).join("")}</div>`;
+const SHOW = [["laptop", "Laptops & MacBooks", "Laptops"], ["monitor", "Computer monitors", "Computer monitors"], ["projector", "Projectors", "Projectors"], ["scanner", "High-speed document scanners", "High-speed document scanners"], ["printer", "Printers", "Printers"], ["ssd", "External SSDs & hard disks", "External SSDs"], ["router", "Network equipment", "Network equipment"], ["tablet", "Tablets", "Tablets"]];
+const showcase = (onRentals = false) => `<section class="sec showcase" data-showcase data-items='${JSON.stringify(SHOW).replace(/'/g, "&#39;")}' aria-labelledby="sc-h"><div class="wrap showcase__in">
+  <div class="sc-stage">${media("svc-rentals", "sc-poster", "(max-width: 899px) 92vw, 56vw").replace('class="fx media', 'class="media')}<canvas aria-label="3D rental equipment showcase. Drag to rotate." role="img"></canvas><span class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sc-hint" aria-hidden="true">Drag to rotate</span></div>
+  <div class="sc-info"><p class="hud-eyebrow rv"><i></i>Rental showroom</p><h2 id="sc-h" data-split>${onRentals ? "Spin through the rental range." : "Equipment when you need it."}</h2>
+    <p class="rv">Daily, weekly, monthly, long-term corporate and bulk rentals — with a customised quotation for every requirement.</p>
+    <div class="sc-now rv"><span class="sc-idx">01 / 08</span><b class="sc-name" aria-live="polite">Laptops &amp; MacBooks</b></div>
+    <div class="sc-ctrl rv"><button type="button" class="sc-prev round" aria-label="Previous item">${I.arrow}</button><div class="sc-dots">${SHOW.map((x, i) => `<button type="button" aria-label="${esc(x[1])}" aria-pressed="${i === 0}"></button>`).join("")}</div><button type="button" class="sc-next round" aria-label="Next item">${I.arrow}</button></div>
+    <div class="ctas rv"><a class="btn btn--iris sc-enquire" href="/it-equipment-rentals?equip=Laptops#enquiry" data-equip="Laptops">Enquire for this</a>${onRentals ? "" : `<a class="btn btn--ghost" href="/it-equipment-rentals">All rentals</a>`}</div>
+    <p class="muted small rv">Pricing: contact for quote. Availability depends on specification, quantity and duration.</p>
+  </div></div></section>`;
+
 /* ---------- pages ---------- */
 const pages = [];
 const CTA5 = `<a class="btn btn--iris" href="/book-repair">Book a Repair</a><a class="btn btn--ghost" href="/it-equipment-rentals#enquiry">Rent Equipment</a><a class="btn btn--ghost" href="/accessories">Shop Accessories</a><a class="btn btn--ghost" href="/corporate-solutions#quote">Get Corporate Quotation</a>${ctaWA("WhatsApp Us")}`;
@@ -233,50 +270,63 @@ pages.push(page({
   file: "index.html", url: "/",
   title: "Mobile Repair Hub – Apple & Mobile Repairs, IT Rentals in Hyderabad | Powered by Amersphere",
   desc: "iPhone, MacBook, iPad and Apple Watch repairs, Samsung & Android repairs, IT equipment rentals, emergency phone rentals, scanner rentals and accessories in Hyderabad.",
-  body: `<section class="hero3d" aria-labelledby="hero-h">
-<div class="hero3d__bg" aria-hidden="true"><span class="orb orb--a"></span><span class="orb orb--b"></span><span class="orb orb--c"></span></div>
-<div class="wrap hero3d__grid">
-<div class="hero3d__copy">
-  <span class="hero__tag"><b>New</b>Repair. Rent. Connect.</span>
-  <h1 id="hero-h">Your Complete Technology <span class="accent">Repair &amp; Rental</span> Destination</h1>
-  <p class="lede">From iPhone and MacBook repairs to emergency phone rentals, office equipment and IT accessories — everything you need, under one roof.</p>
-  <div class="ctas">${CTA5}</div>
-  <div class="hero__meta"><span>${I.pin}Hyderabad, India</span><span>${I.phone}${telLinks()}</span></div>
+  body: `<section class="td" data-teardown aria-labelledby="hero-h">
+<div class="td-pin">
+  <div class="td-stage" aria-hidden="true">${media("home-teardown", "td-poster", "100vw", true).replace('class="fx media', 'class="media')}<canvas></canvas><div class="td-labels"></div><div class="td-scan"></div></div>
+  <div class="td-hud" aria-hidden="true"><span class="hud-corners"><i></i><i></i><i></i><i></i></span><div class="td-hud__tl"><b>MRH//TEARDOWN</b><span>Hyderabad · IN</span></div><div class="td-hud__br"><span class="td-hud__n">000</span><span class="td-hud__bar"><i></i></span><span class="td-hud__ch"><em>Hero</em><em>Phone</em><em>Laptop</em><em>Ready</em></span></div></div>
+  <div class="wrap td-copy">
+    <div class="hero-copy">
+      <span class="hero__tag hero-fade"><b>New</b>Repair. Rent. Connect.</span>
+      <h1 id="hero-h" data-split>Your Complete Technology <span class="accent">Repair &amp; Rental</span> Destination</h1>
+      <p class="lede hero-fade">From iPhone and MacBook repairs to emergency phone rentals, office equipment and IT accessories — everything you need, under one roof.</p>
+      <div class="ctas hero-fade">${CTA5}</div>
+      <div class="hero__meta hero-fade"><span>${I.pin}Hyderabad, India</span><span>${I.phone}${telLinks()}</span></div>
+    </div>
+    <div class="td-caps">
+      <div class="td-cap td-cap--0"><span class="td-scroll" aria-hidden="true"><i></i>Scroll to take it apart</span></div>
+      <div class="td-cap"><p class="hud-eyebrow"><i></i>01 · Phone teardown</p><h2>Screens, batteries, boards, cameras and charging ports.</h2><p>Every repair starts with knowing exactly what's inside. iPhone, Samsung and all major Android brands.</p><a class="link" href="/book-repair?brand=Apple&amp;model=iPhone">Book a phone repair ${I.arrow}</a></div>
+      <div class="td-cap"><p class="hud-eyebrow"><i></i>02 · Laptop teardown</p><h2>Displays, keyboards, batteries, storage and logic boards.</h2><p>MacBook Air, MacBook Pro, iMac and Windows laptops — diagnosed, quoted, then repaired.</p><a class="link" href="/book-repair?brand=Apple&amp;model=MacBook">Book a laptop repair ${I.arrow}</a></div>
+      <div class="td-cap"><p class="hud-eyebrow"><i></i>03 · Back in your hands</p><h2>Book with photos. Track every step.</h2><p>Request pickup, ask for a temporary phone while yours is repaired, and follow progress with your reference number.</p><a class="link" href="/track-repair">Track your repair ${I.arrow}</a></div>
+    </div>
+  </div>
 </div>
-</div>
-<div class="h3d-stage" aria-hidden="true"><img class="h3d-poster" src="/assets/img/hero-device.webp" srcset="/assets/img/hero-device-720.webp 720w, /assets/img/hero-device.webp 1200w" sizes="(max-width: 899px) 92vw, 52vw" width="1200" height="1000" alt="" decoding="async"><canvas class="h3d-canvas"></canvas><div class="h3d-labels"></div></div>
-<div class="hero3d__scroll" aria-hidden="true"><i></i>Scroll</div>
 </section>
 
-<section class="sec apple" aria-labelledby="apple-h"><span class="orb orb--a" aria-hidden="true"></span><span class="orb orb--b" aria-hidden="true"></span><div class="wrap">
-  <div class="sec__head rv" style="color:#fff"><div><p class="eyebrow" style="color:#b3a6ff">Primary focus</p><h2 id="apple-h">Apple repair specialists</h2><p style="color:var(--night-ink)">iPhone, MacBook Air, MacBook Pro, iPad, iMac, Apple Watch and AirPods — diagnosed and repaired with care.</p></div><a class="btn btn--light" href="/apple-repairs">Explore Apple repairs ${I.arrow}</a></div>
-  <div class="devgrid rv">${APPLE.map(([id, n, ic, sv]) => `<a class="devcard" href="/apple-repairs#${id}">${ic}<b>${n}</b><span>${sv.length} repair services</span></a>`).join("")}</div>
-  <div style="margin-top:28px"><p class="sr-only">Apple repair services</p>${[SERVICES.slice(0, 6), SERVICES.slice(6)].map((row, ri) => `<div class="marquee${ri ? " marquee--rev" : ""}"><div class="marquee__track"><ul class="svc-list">${row.map((t) => `<li>${SVC_ICON[t]}${t}</li>`).join("")}</ul><ul class="svc-list" aria-hidden="true">${row.map((t) => `<li>${SVC_ICON[t]}${t}</li>`).join("")}</ul></div></div>`).join("")}</div>
-  <div class="apple__foot rv"><p style="margin:0;color:var(--night-ink)">Book online with photos, request pickup, and ask for a temporary phone while yours is repaired.</p><div class="ctas"><a class="btn btn--iris" href="/book-repair?brand=Apple">Book an Apple repair</a><a class="btn btn--line-light" href="/track-repair">Track your repair</a></div></div>
+<section class="mq-sec" aria-label="Repair. Rent. Connect.">
+  <div class="mq" data-marquee data-speed="26"><div class="mq__track" aria-hidden="true">${"<span>Repair<b>.</b> Rent<b>.</b> Connect<b>.</b><i>✦</i></span>".repeat(6)}</div></div>
+  <div class="mq mq--outline" data-marquee="rev" data-speed="34"><div class="mq__track" aria-hidden="true">${["iPhone", "MacBook", "iPad", "iMac", "Apple Watch", "AirPods", "Samsung", "OnePlus", "Pixel", "Laptops", "Scanners", "Projectors"].map((t) => `<span>${t}<i>✦</i></span>`).join("").repeat(2)}</div></div>
+</section>
+
+<section class="sec picker-sec" aria-labelledby="pick-h"><div class="wrap">
+  <div class="sec__head"><div><p class="hud-eyebrow rv"><i></i>Start a repair</p><h2 id="pick-h" data-split>What needs fixing?</h2><p class="rv">Pick your device — we'll carry it straight into the booking form.</p></div><a class="link rv" href="/book-repair">Open the booking form ${I.arrow}</a></div>
+  ${picker()}
 </div></section>
 
-<section class="sec"><div class="wrap">
-  <div class="sec__head rv"><div><p class="eyebrow">Samsung &amp; Android</p><h2>All major mobile and tablet brands</h2><p>Repairs for Samsung, OnePlus, Google Pixel, Xiaomi, Oppo, Vivo, Realme, Motorola and other Android devices.</p></div><a class="link" href="/mobile-repairs">Mobile repairs ${I.arrow}</a></div>
-  <div class="brands rv">${ANDROID.map((b) => `<span class="brand-pill">${I.android}${b}</span>`).join("")}</div>
-</div></section>
-
-<section class="sec sec--white"><div class="wrap">
-  <div class="sec__head rv"><div><p class="eyebrow">Rentals</p><h2>Equipment when you need it</h2><p>Daily, weekly, monthly, long-term corporate and bulk rentals — with a customised quotation for every requirement.</p></div></div>
-  <div class="grid g3">
-    <a class="card rent-card rv" href="/it-equipment-rentals"><span class="card__ico">${I.laptop}</span><h3>IT Equipment &amp; Office Rentals</h3><p>Laptops, MacBooks, desktops, monitors, printers, projectors, storage, cables and networking.</p><span class="link">Rent equipment ${I.arrow}</span></a>
-    <a class="card card--feature rent-card rv" href="/emergency-phone-rentals"><span class="card__ico">${I.swap}</span><h3>Emergency Phone Rentals</h3><p>Your phone is under repair? Stay connected with a temporary iPhone or Android phone, subject to availability.</p><span class="link">Stay connected ${I.arrow}</span></a>
-    <a class="card rent-card rv" href="/scanner-rentals"><span class="card__ico">${I.scanner}</span><h3>High-Speed Scanner Rentals</h3><p>For bulk document scanning, office digitisation and records projects.</p><span class="link">Scanner rentals ${I.arrow}</span></a>
+<section class="hs" data-hscroll aria-labelledby="svc-h">
+  <div class="wrap hs__head"><div><p class="hud-eyebrow rv"><i></i>Everything under one roof</p><h2 id="svc-h" data-split>Repairs, rentals and IT — in one place.</h2></div><div class="hs__meter" aria-hidden="true"><i></i></div></div>
+  <div class="hs__track">
+    ${[["01", "Apple repairs", "Primary focus: iPhone, MacBook Air, MacBook Pro, iPad, iMac, Apple Watch and AirPods.", "/apple-repairs", "Explore Apple repairs", "svc-apple"],
+      ["02", "Samsung &amp; Android", "Samsung, OnePlus, Google Pixel, Xiaomi, Oppo, Vivo, Realme, Motorola and more.", "/mobile-repairs", "Mobile repairs", "svc-android"],
+      ["03", "Laptop &amp; MacBook", "Screens, batteries, keyboards, charging ports, storage upgrades and motherboard repair.", "/book-repair?brand=Apple&amp;model=MacBook", "Book a laptop repair", "svc-laptop"],
+      ["04", "IT equipment rentals", "Laptops, MacBooks, monitors, printers, projectors, storage, cables and networking.", "/it-equipment-rentals", "Rent equipment", "svc-rentals"],
+      ["05", "Emergency phone rentals", "Phone under repair? Stay connected with a temporary phone, subject to availability.", "/emergency-phone-rentals", "Stay connected", "svc-emergency"],
+      ["06", "High-speed scanner rentals", "For bulk document scanning, office digitisation and records projects.", "/scanner-rentals", "Scanner rentals", "svc-scanner"],
+      ["07", "Accessories store", "Chargers, cables, power banks, SSDs, docking stations, hubs and LAN cables.", "/accessories", "Shop Accessories", "svc-accessories"],
+      ["08", "Corporate IT support", "Bulk laptop rentals, onboarding equipment, temporary office setups and AMC enquiries.", "/corporate-solutions", "Corporate solutions", "svc-corporate"]]
+      .map(([n, t, d, h, l, m]) => `<article class="hs__panel"><a class="hs__link" href="${h}" data-cursor="Open" aria-label="${t.replace("&amp;", "&")} — ${l}"></a><div class="hs__media">${media(m, "", "(max-width: 899px) 80vw, 34vw")}</div><div class="hs__body"><span class="hs__n">${n}</span><h3>${t}</h3><p>${d}</p><span class="link">${l} ${I.arrow}</span></div></article>`).join("")}
   </div>
-</div></section>
+</section>
+
+${showcase()}
 
 <section class="sec"><div class="wrap">
-  <div class="sec__head"><div><p class="eyebrow">How a repair works</p><h2>Simple from booking to pickup</h2><p>Book online or on WhatsApp, and track progress any time with your reference number and mobile number.</p></div><div class="ctas"><a class="btn btn--iris" href="/book-repair">Book a Repair</a><a class="btn btn--ghost" href="/track-repair">Track your repair</a></div></div>
+  <div class="sec__head"><div><p class="hud-eyebrow rv"><i></i>How a repair works</p><h2 data-split>Simple from booking to pickup.</h2><p class="rv">Book online or on WhatsApp, and track progress any time with your reference number and mobile number.</p></div><div class="ctas rv"><a class="btn btn--iris" href="/book-repair">Book a Repair</a><a class="btn btn--ghost" href="/track-repair">Track your repair</a></div></div>
   <ol class="process"><li class="process__line" aria-hidden="true"><i></i></li>${[["Book", "Share the device, problem and photos.", I.calendar], ["Diagnose", "Our technicians check the device.", I.diag], ["Quotation", "We share the quotation for your approval.", I.doc], ["Repair", "Status updates appear on the tracking page.", I.wrench], ["Collect", "Pick up, or request delivery where available.", I.check]].map(([b, t, ic], i) => `<li class="process__step"><span class="process__dot" aria-hidden="true">${ic}</span><small>STEP 0${i + 1}</small><b>${b}</b><span>${t}</span></li>`).join("")}</ol>
 </div></section>
 
-<section class="sec sec--white"><div class="wrap split">
-  <div class="panel panel--iris rv"><p class="eyebrow">Corporate IT support</p><h2 style="color:#fff">IT for teams, offices and projects</h2><p class="lede">Bulk laptop rentals, onboarding equipment, temporary office setups, corporate device repair and annual maintenance enquiries.</p><div class="ctas" style="margin-top:20px"><a class="btn btn--light" href="/corporate-solutions#quote">Get Corporate Quotation</a></div></div>
-  <div class="rv"><p class="eyebrow">Accessories store</p><h2>Accessories for phone, laptop and office</h2><p class="lede">Chargers, cables, power banks, cases, SSDs, docking stations, hubs, LAN cables and more — enquire and we'll confirm availability and price.</p><div class="tags" style="margin:18px 0 22px">${["Chargers", "Power banks", "Screen protectors", "SSDs", "Docking stations", "HDMI adapters", "LAN cables"].map((t) => `<span class="tag">${t}</span>`).join("")}</div><a class="btn btn--ghost" href="/accessories">Shop Accessories ${I.arrow}</a></div>
+<section class="sec"><div class="wrap split split--duo">
+  <a class="duo duo--iris rv" href="/corporate-solutions#quote" data-tilt><span class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="hud-eyebrow"><i></i>Corporate IT support</p><h2>IT for teams, offices and projects.</h2><p>Bulk laptop rentals, onboarding equipment, temporary office setups, corporate device repair and annual maintenance enquiries.</p><span class="btn btn--light">Get Corporate Quotation ${I.arrow}</span></a>
+  <a class="duo rv" href="/accessories" data-tilt><span class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="hud-eyebrow"><i></i>Accessories store</p><h2>Accessories for phone, laptop and office.</h2><p>Chargers, cables, power banks, cases, SSDs, docking stations, hubs, LAN cables and more — enquire and we'll confirm availability and price.</p><span class="btn btn--ghost">Shop Accessories ${I.arrow}</span></a>
 </div></section>
 
 ${band("Need help right now?", "Call or WhatsApp us — tell us the device and the problem, and we'll guide you.", `${ctaWA()}<a class="btn btn--line-light" href="tel:+919652981462">${I.phone}Call +91 96529 81462</a>`)}
@@ -293,7 +343,7 @@ pages.push(page({
   crumbs: [["Apple Repairs", "/apple-repairs"]],
   ld: [svcLD("Apple device repair", "Repairs for iPhone, MacBook, iPad, iMac, Apple Watch and AirPods.", "/apple-repairs")],
   body: phero("Apple Repairs", "Apple repairs, done properly.", "Our primary focus: Apple iPhone, MacBook Air, MacBook Pro, iPad, iMac, Apple Watch and AirPods — from screens and batteries to motherboard and data recovery.", [["Apple Repairs", "/apple-repairs"]], `<div class="ctas" style="margin-top:22px"><a class="btn btn--iris" href="/book-repair?brand=Apple">Book an Apple repair</a>${ctaWA()}</div><nav class="anchor-nav" aria-label="Devices">${APPLE.map(([id, n]) => `<a href="#${id}">${n}</a>`).join("")}</nav>`, true)
-  + `<section class="sec--tight"><div class="wrap">${APPLE.map(([id, n, ic, sv]) => `<article class="devsec rv" id="${id}"><div><div class="devsec__ico">${ic}</div><h2>${n}</h2><p class="muted">Tell us your ${n} model and the issue — we'll diagnose it and share a quotation.</p>${priceNote}<div class="ctas" style="margin-top:18px"><a class="btn btn--iris btn--sm" href="/book-repair?brand=Apple&amp;model=${encodeURIComponent(n.replace("Apple ", ""))}">Book ${n} repair</a></div></div><ul class="svc-list" style="align-content:flex-start">${sv.map((t) => `<li>${SVC_ICON[t]}${t}</li>`).join("")}</ul></article>`).join("")}</div></section>`
+  + `<section class="hs hs--rail" data-hscroll aria-label="Apple devices we repair"><div class="wrap hs__head"><div><p class="hud-eyebrow rv"><i></i>Device rail</p><h2 data-split>Seven devices. One specialist team.</h2></div><div class="hs__meter" aria-hidden="true"><i></i></div></div><div class="hs__track">${APPLE.map(([id, n, ic, sv], i) => `<article class="devsec devsec--panel" id="${id}"><div class="devsec__top"><span class="hs__n">${String(i + 1).padStart(2, "0")}</span><div class="devsec__ico">${ic}</div></div><h2>${n}</h2><p class="muted">Tell us your ${n} model and the issue — we'll diagnose it and share a quotation.</p>${priceNote}<ul class="svc-list">${sv.map((t) => `<li>${SVC_ICON[t]}${t}</li>`).join("")}</ul><div class="ctas"><a class="btn btn--iris btn--sm" href="/book-repair?brand=Apple&amp;model=${encodeURIComponent(n.replace("Apple ", ""))}">Book ${n} repair</a></div></article>`).join("")}</div></section>`
   + `<section class="sec--tight"><div class="wrap"><div class="card rv split" style="align-items:start"><div><span class="card__ico">${I.swap}</span><h3>Need a phone while your iPhone is repaired?</h3><p>If your repair needs three to four days, request a temporary rental phone when you book — subject to availability.</p></div><div class="ctas" style="justify-content:flex-start"><a class="btn btn--ghost" href="/emergency-phone-rentals">Emergency phone rentals</a><a class="btn btn--iris" href="/book-repair?brand=Apple&amp;rental=1">Book with rental phone</a></div></div></div></section>`
   + band("Not sure what's wrong?", "Choose Device diagnostics when you book, add a few photos, and we'll take it from there.", `<a class="btn btn--light" href="/book-repair?brand=Apple&amp;problem=Device%20diagnostics">Book diagnostics</a>${ctaWA()}`),
 }));
@@ -317,6 +367,7 @@ pages.push(page({
   crumbs: [["IT Equipment Rentals", "/it-equipment-rentals"]],
   ld: [svcLD("IT equipment and office rentals", "Laptops, MacBooks, desktops, monitors, printers, projectors and IT essentials on rent.", "/it-equipment-rentals")],
   body: phero("IT Equipment &amp; Office Rentals", "IT and office equipment, on rent.", "For individuals, IT companies, corporate offices, startups and temporary projects. Submit your requirement and receive a customised quotation.", [["IT Equipment Rentals", "/it-equipment-rentals"]], `<div class="ctas" style="margin-top:22px"><a class="btn btn--iris" href="#enquiry">Rent Equipment</a>${ctaWA()}</div>`)
+  + showcase(true)
   + `<section class="sec--tight"><div class="wrap"><div class="sec__head rv"><div><h2>Equipment categories</h2><p>Availability and pricing depend on specification, quantity and duration.</p></div></div><div class="grid g4">${EQUIP.map(([n, ic]) => `<div class="prod rv"><span class="prod__ico">${ic}</span><h3>${n}</h3></div>`).join("")}</div></div></section>`
   + `<section class="sec sec--white"><div class="wrap"><div class="sec__head rv"><div><p class="eyebrow">Rental options</p><h2>Flexible durations</h2></div></div><div class="grid g3">${PLANS.map((p, i) => `<div class="card rv"><span class="card__ico">${[I.clock, I.calendar, I.calendar, I.building, I.users][i]}</span><h3>${p}</h3><p>Pricing: contact for quote.</p></div>`).join("")}<div class="card rv"><span class="card__ico">${I.users}</span><h3>Who we serve</h3><p>Individuals, IT companies, corporate offices, startups and temporary projects.</p></div></div></div></section>`
   + `<section class="sec" id="enquiry"><div class="wrap split" style="align-items:start"><div class="rv"><p class="eyebrow">Equipment rental enquiry</p><h2>Tell us what you need</h2><p class="lede">We'll come back with availability and a customised quotation.</p><ul class="ticks" style="margin-top:18px">${tick("Daily, weekly, monthly or long-term")}${tick("Bulk equipment for teams and events")}${tick("Delivery location of your choice")}</ul></div><div class="form-card rv">${rentalForm()}</div></div></section>`,
@@ -416,7 +467,8 @@ pages.push(page({
   desc: "Book an iPhone, MacBook, iPad, Apple Watch, AirPods, Samsung or Android repair online. Upload photos, request pickup and a temporary rental phone.",
   crumbs: [["Book a Repair", "/book-repair"]],
   body: phero("Online Repair Booking", "Book a Repair", "Share your device details and a few photos. You'll get a reference number to track your repair.", [["Book a Repair", "/book-repair"]])
-  + `<section class="sec--tight" style="padding-top:0"><div class="wrap split split--form" style="align-items:start"><div class="form-card">${repairForm()}</div>
+  + `<section class="sec--tight picker-sec" style="padding-top:0" aria-labelledby="pk-h"><div class="wrap"><p class="hud-eyebrow"><i></i>Step 1</p><h2 id="pk-h" class="h3" style="margin:6px 0 18px">Pick your device</h2>${picker()}</div></section>
+<section class="sec--tight" style="padding-top:0"><div class="wrap split split--form" style="align-items:start"><div class="form-card"><div class="form-card__head"><p class="hud-eyebrow"><i></i>Step 2 · Repair details</p><div class="picked" hidden><span class="picked__ico" aria-hidden="true"></span><span><small>Selected device</small><b class="picked__name"></b></span></div></div>${repairForm()}</div>
 <aside class="rv" style="display:grid;gap:14px"><div class="card"><span class="card__ico">${I.truck}</span><h3>Pickup</h3><p>Switch on pickup and add your address in Location.</p></div><div class="card"><span class="card__ico">${I.swap}</span><h3>Rental phone</h3><p>Need a phone during a 3–4 day repair? Request one — subject to availability.</p></div><div class="card"><span class="card__ico">${I.whatsapp}</span><h3>Prefer WhatsApp?</h3><p>Send the details on <a class="link" href="${WA}" target="_blank" rel="noopener" data-wa>WhatsApp</a> or call <a class="link" href="tel:+919652981462">+91 96529 81462</a>.</p></div></aside></div></section>`,
 }));
 

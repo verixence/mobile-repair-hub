@@ -29,3 +29,15 @@ PIN=13572468 npm run test:live   # Playwright end-to-end run against BASE (defau
 ```
 
 `scripts/make-assets.mjs` regenerates favicons and the OG image. See `OWNER-GUIDE.md` for day-to-day use.
+
+## Front-end experience (v3)
+
+- `src/motion/app.js` is the app shell, bundled by `node scripts/bundle.mjs` into `src/assets/js/app/` (ES modules, code-split; three.js loads only on pages with a 3D scene). It includes:
+  - an SPA router with clip-path/RGB-split wipe transitions. Every public page swaps `<main>` with no hard reload, and forms are re-bound after each swap. `/admin` and `/api` load normally.
+  - a preloader, a custom cursor (fine pointers only), kinetic split-letter type, a velocity marquee, and Lenis smooth scroll with GSAP ScrollTrigger.
+  - `fximg.js`: one fixed WebGL canvas with custom GLSL that draws every `.fx` image with a liquid hover ripple, scroll-velocity RGB shift and a wave reveal. The `<img>` stays as the fallback.
+  - `teardown.js`: the home hero. A scroll-scrubbed camera path explodes a phone and a laptop into labelled repair components.
+  - `showcase.js`: a 3D ring of rental equipment, driven by drag or the buttons. "Enquire" prefills the rental form.
+  - pinned horizontal sections (home services, Apple device rail) and a device picker that flies into the booking form and prefills brand/model.
+- Mobile uses simplified scenes: 30 fps, DPR capped, no hover FX. Scenes pause off-screen and in hidden tabs. With reduced motion, the WebGL scenes are skipped and static renders are shown instead.
+- **Media slots:** every image is listed in `src/media/media.json`. The defaults are 3D renders of the procedural models (`node scripts/render-media.mjs`). To use real photos or videos, put optimised files (WebP/AVIF, MP4/WebM) in `src/assets/media/`, set `file` (plus `file720`, or `type: "video"` with `poster`) and `"render": false` on the slot, then rebuild.

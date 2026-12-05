@@ -1,77 +1,12 @@
-(() => {
-  "use strict";
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const WA_NUM = "919652981462";
-  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+// Forms, tracking, catalogue + enquiry list. Re-run on every SPA page swap.
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const WA_NUM = "919652981462";
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const gaEvent = (name, params) => { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (_) {} };
+export function initForms() {
   const ICON_WA = $(".wa-fab svg") ? $(".wa-fab svg").outerHTML : "";
-  const gaEvent = (name, params) => { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (_) {} };
-
-  $$("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
-
-  /* header + menu */
-  const hdr = $("#hdr");
-  const onScroll = () => hdr && hdr.classList.toggle("is-scrolled", window.scrollY > 8);
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  const mnav = $("#mnav"), burger = $(".burger");
-  const openMenu = (open) => {
-    if (!mnav) return;
-    if (open) { mnav.hidden = false; requestAnimationFrame(() => mnav.classList.add("is-open")); }
-    else { mnav.classList.remove("is-open"); setTimeout(() => { if (!mnav.classList.contains("is-open")) mnav.hidden = true; }, 260); }
-    document.body.classList.toggle("menu-open", open);
-    burger && burger.setAttribute("aria-expanded", String(open));
-    if (open) { const c = $(".mnav__close"); c && c.focus(); } else burger && burger.focus();
-  };
-  burger && burger.addEventListener("click", () => openMenu(true));
-  $(".mnav__close") && $(".mnav__close").addEventListener("click", () => openMenu(false));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mnav && mnav.classList.contains("is-open")) openMenu(false); });
-  $$(".nav__drop > button").forEach((b) => b.addEventListener("click", () => { const d = b.parentElement; const o = !d.classList.contains("is-open"); d.classList.toggle("is-open", o); b.setAttribute("aria-expanded", String(o)); }));
-  document.addEventListener("click", (e) => { $$(".nav__drop.is-open").forEach((d) => { if (!d.contains(e.target)) { d.classList.remove("is-open"); $("button", d).setAttribute("aria-expanded", "false"); } }); });
-
-  /* motion + 3D (progressive enhancement) */
-  const V = document.documentElement.dataset.v || "1";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const rv = $$(".rv");
-  const plainReveal = () => {
-    if ("IntersectionObserver" in window && !reduce) {
-      const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-      $$(".rv").forEach((n) => io.observe(n));
-    } else $$(".rv").forEach((n) => n.classList.add("in"));
-    $$(".process__step").forEach((n) => n.classList.add("on"));
-    $$(".process__line i").forEach((n) => n.style.setProperty("--p", 1));
-  };
-  if (reduce) { document.documentElement.classList.add("no-motion"); plainReveal(); }
-  else {
-    const safety = setTimeout(() => $$(".rv").forEach((n) => n.classList.add("in")), 2500);
-    import(`/assets/js/motion.js?v=${V}`).then((m) => { m.start(); clearTimeout(safety); }).catch(() => { clearTimeout(safety); plainReveal(); });
-  }
-
-  const stage = $(".h3d-stage");
-  if (stage && !reduce) {
-    const conn = navigator.connection || {};
-    const coarse = matchMedia("(pointer: coarse)").matches;
-    const wide = matchMedia("(min-width: 900px)").matches;
-    const webgl = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
-    const lite = coarse || !wide || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-    if (webgl && !conn.saveData) {
-      let started = false;
-      const go = () => {
-        if (started) return; started = true;
-        ["scroll", "touchstart", "pointerdown", "keydown"].forEach((ev) => window.removeEventListener(ev, go));
-        import(`/assets/js/hero3d.js?v=${V}`).then((m) => {
-          const api = m.init($(".h3d-canvas", stage), { lite, labels: wide ? $(".h3d-labels", stage) : null, offsetRight: wide, onLost: () => stage.classList.remove("h3d-on") });
-          if (api) requestAnimationFrame(() => stage.classList.add("h3d-on"));
-        }).catch(() => {});
-      };
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-      const kick = () => { if (wide && !coarse) idle(go, { timeout: 1500 }); else { ["scroll", "touchstart", "pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, go, { passive: true, once: true })); setTimeout(() => idle(go, { timeout: 2000 }), 3500); } };
-      if (document.readyState === "complete") kick(); else window.addEventListener("load", kick, { once: true });
-    }
-  }
-
-  $$("[data-wa]").forEach((a) => a.addEventListener("click", () => gaEvent("whatsapp_click", { location: location.pathname })));
-
   /* helpers */
   const mobileOk = (v) => /^[6-9]\d{9}$/.test(String(v || "").replace(/\D/g, "").slice(-10)) && String(v || "").replace(/\D/g, "").length >= 10;
   async function api(path, body) {
@@ -247,4 +182,4 @@
     $("#cart-list").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) { const it = cart.items.find((i) => i.name === b.dataset.n); if (it) cart.set(it.name, it.qty + Number(b.dataset.q)); } });
     draw();
   }
-})();
+}

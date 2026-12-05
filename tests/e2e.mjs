@@ -145,6 +145,25 @@ ok("All test records deleted", left === 0 && deleted >= 10, `deleted=${deleted} 
 for (const pth of photoPaths) { const r = await ap.request.get(`${BASE}/api/admin/photo?p=${encodeURIComponent(pth)}`); ok(`Uploaded photo removed (${pth.split("/").pop()})`, r.status() === 404, String(r.status())); }
 { const r = await ap.request.post(`${BASE}/api/track`, { data: { ref: refs.repair, mobile: "9000000001" } }); ok("Deleted repair no longer trackable", r.status() === 404); }
 await ap.click("#logout"); await ap.waitForSelector("#login:not([hidden])"); { const r = await ap.request.get(`${BASE}/api/admin/c/repairs`); ok("Logout ends session", r.status() === 401); }
+
+// 11) SPA navigation: no hard reload, head/nav synced, forms rebound, picker prefill
+for (const [ctx, label] of [[desk, "Desktop"], [phone, "iPhone"]]) {
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(BASE + "/"); await p.waitForTimeout(2500); await p.evaluate(() => (window.__mark = 1));
+  if (label === "iPhone") { await p.click(".burger"); await p.waitForTimeout(500); await p.click('#mnav a[href="/contact"]'); } else await p.click('#hdr .nav a[href="/contact"]');
+  await p.waitForFunction(() => location.pathname === "/contact" && document.querySelector("main#main").dataset.page === "contact", null, { timeout: 10000 }); await p.waitForTimeout(1500);
+  const st = await p.evaluate(() => ({ mark: window.__mark, canon: document.querySelector("link[rel=canonical]").href, t: document.title }));
+  ok(`${label} SPA nav without reload`, st.mark === 1 && st.canon.endsWith("/contact") && st.t.startsWith("Contact"), JSON.stringify(st));
+  await p.click('form[data-form="feedback"] button[type=submit]'); await p.waitForTimeout(400);
+  ok(`${label} form handler bound after SPA nav`, (await p.locator('form[data-form="feedback"] .form__msg').textContent()).includes("Please fill in"));
+  await p.goBack(); await p.waitForFunction(() => document.querySelector("main#main").dataset.page === "home", null, { timeout: 10000 });
+  await p.locator('[data-pick][data-id="ipad"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(700); await p.click('[data-pick][data-id="ipad"]', { force: true });
+  await p.waitForFunction(() => location.pathname === "/book-repair", null, { timeout: 10000 }); await p.waitForTimeout(1500);
+  const v = await p.evaluate(() => [document.querySelector("[name=brand]").value, document.querySelector("[name=model]").value, window.__mark]);
+  ok(`${label} device picker → booking form prefill (SPA)`, v[0] === "Apple" && v[1] === "iPad" && v[2] === 1, JSON.stringify(v));
+  ok(`${label} SPA no JS errors`, errs.length === 0, errs.join(" | "));
+  await p.close();
+}
 fs.writeFileSync("/tmp/mrh-e2e-refs.json", JSON.stringify({ refs, photoPaths }, null, 2));
 await wk.close(); await cr.close();
 const fails = results.filter((r) => r[0] === "FAIL");

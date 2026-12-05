@@ -1,0 +1,604 @@
+{
+ "_readme": "Every image slot on the site. To swap in real photos/videos (e.g. from Instagram), put optimised files in src/assets/media/ and set file (and file720 / poster for video), type ('image' or 'video') and render:false. Run `node scripts/render-media.mjs` only to regenerate the 3D defaults.",
+ "slots": {
+  "home-teardown": {
+   "alt": "",
+   "size": [
+    1600,
+    1100
+   ],
+   "shot": {
+    "cam": [
+     0,
+     1.5,
+     27
+    ],
+    "look": [
+     0.6,
+     0,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "phone",
+      "pos": [
+       -3.6,
+       1,
+       0
+      ],
+      "rot": [
+       0.12,
+       0.35,
+       -0.05
+      ],
+      "scale": 0.9,
+      "explode": 0.55
+     },
+     {
+      "kind": "laptop",
+      "pos": [
+       4.2,
+       -1.6,
+       -1.5
+      ],
+      "rot": [
+       0.18,
+       -0.5,
+       0
+      ],
+      "explode": 0.4
+     }
+    ],
+    "floorY": -4.2
+   }
+  },
+  "svc-apple": {
+   "alt": "3D render of a smartphone opened up to show the display, battery and logic board",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     3,
+     3,
+     17
+    ],
+    "look": [
+     0,
+     0.3,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "phone",
+      "rot": [
+       0.15,
+       0.6,
+       -0.1
+      ],
+      "explode": 0.7
+     }
+    ],
+    "floorY": -4.6
+   }
+  },
+  "svc-laptop": {
+   "alt": "3D render of a laptop with its keyboard, battery and board separated",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     8,
+     12,
+     18
+    ],
+    "look": [
+     0,
+     1.2,
+     -0.6
+    ],
+    "objects": [
+     {
+      "kind": "laptop",
+      "rot": [
+       0,
+       -0.5,
+       0
+      ],
+      "explode": 0.65
+     }
+    ],
+    "floorY": -3.0
+   }
+  },
+  "svc-android": {
+   "alt": "3D render of two smartphones",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     0,
+     1,
+     18
+    ],
+    "look": [
+     0,
+     0,
+     0
+    ],
+    "glow": "#3ee0b0",
+    "objects": [
+     {
+      "kind": "phone",
+      "variant": "b",
+      "pos": [
+       -1.9,
+       0,
+       0
+      ],
+      "rot": [
+       0.05,
+       0.5,
+       0.08
+      ]
+     },
+     {
+      "kind": "phone",
+      "pos": [
+       1.9,
+       0.3,
+       -1
+      ],
+      "rot": [
+       0.05,
+       -0.9,
+       -0.06
+      ]
+     }
+    ],
+    "floorY": -3.4
+   }
+  },
+  "svc-rentals": {
+   "alt": "3D render of a monitor, laptop and projector",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     2,
+     7,
+     17
+    ],
+    "look": [
+     0,
+     1.3,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "monitor",
+      "pos": [
+       -2.2,
+       0,
+       -2
+      ],
+      "rot": [
+       0,
+       0.35,
+       0
+      ],
+      "scale": 1
+     },
+     {
+      "kind": "laptop",
+      "pos": [
+       1.8,
+       0,
+       1
+      ],
+      "rot": [
+       0,
+       -0.5,
+       0
+      ],
+      "scale": 0.6
+     },
+     {
+      "kind": "projector",
+      "pos": [
+       -2.4,
+       0,
+       2.3
+      ],
+      "rot": [
+       0,
+       0.6,
+       0
+      ],
+      "scale": 0.8
+     }
+    ],
+    "floorY": 0
+   }
+  },
+  "svc-emergency": {
+   "alt": "3D render of a phone in front of a second, temporary phone",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     0,
+     1,
+     17
+    ],
+    "look": [
+     0,
+     0,
+     0
+    ],
+    "glow": "#ff8a5b",
+    "objects": [
+     {
+      "kind": "phone",
+      "pos": [
+       1.2,
+       0.2,
+       -2
+      ],
+      "rot": [
+       0.06,
+       -0.5,
+       0.05
+      ],
+      "explode": 0.35
+     },
+     {
+      "kind": "phone",
+      "variant": "b",
+      "pos": [
+       -1.4,
+       -0.2,
+       0.6
+      ],
+      "rot": [
+       0.04,
+       0.45,
+       -0.04
+      ]
+     }
+    ],
+    "floorY": -3.6
+   }
+  },
+  "svc-scanner": {
+   "alt": "3D render of a high-speed document scanner and a printer",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     3,
+     6,
+     12
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "glow": "#3ee0b0",
+    "objects": [
+     {
+      "kind": "scanner",
+      "pos": [
+       -1.6,
+       0,
+       0.6
+      ],
+      "rot": [
+       0,
+       0.5,
+       0
+      ]
+     },
+     {
+      "kind": "printer",
+      "pos": [
+       2.2,
+       0,
+       -1.8
+      ],
+      "rot": [
+       0,
+       -0.4,
+       0
+      ],
+      "scale": 0.85
+     }
+    ],
+    "floorY": 0
+   }
+  },
+  "svc-accessories": {
+   "alt": "3D render of a charger, cable, power bank, external SSD and router",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     2,
+     7,
+     11
+    ],
+    "look": [
+     0,
+     0.6,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "charger",
+      "pos": [
+       0.4,
+       0,
+       1.2
+      ],
+      "rot": [
+       0,
+       0.3,
+       0
+      ]
+     },
+     {
+      "kind": "ssd",
+      "pos": [
+       -2.6,
+       0,
+       -0.8
+      ],
+      "rot": [
+       0,
+       0.5,
+       0
+      ]
+     },
+     {
+      "kind": "router",
+      "pos": [
+       2.2,
+       0,
+       -2.4
+      ],
+      "rot": [
+       0,
+       -0.4,
+       0
+      ],
+      "scale": 0.9
+     }
+    ],
+    "floorY": 0
+   }
+  },
+  "svc-corporate": {
+   "alt": "3D render of a row of laptops ready for a team",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     9,
+     8,
+     14
+    ],
+    "look": [
+     0,
+     1,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "laptop",
+      "pos": [
+       -4.5,
+       0,
+       -3
+      ],
+      "rot": [
+       0,
+       -0.3,
+       0
+      ],
+      "scale": 0.7
+     },
+     {
+      "kind": "laptop",
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "rot": [
+       0,
+       -0.3,
+       0
+      ],
+      "scale": 0.7
+     },
+     {
+      "kind": "laptop",
+      "pos": [
+       4.5,
+       0,
+       3
+      ],
+      "rot": [
+       0,
+       -0.3,
+       0
+      ],
+      "scale": 0.7
+     }
+    ],
+    "floorY": 0
+   }
+  },
+  "page-about": {
+   "alt": "3D render of a phone, tablet and laptop",
+   "size": [
+    1600,
+    1100
+   ],
+   "shot": {
+    "cam": [
+     0,
+     4,
+     18
+    ],
+    "look": [
+     0,
+     1.2,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "laptop",
+      "pos": [
+       0.5,
+       0,
+       -1
+      ],
+      "rot": [
+       0,
+       -0.2,
+       0
+      ],
+      "scale": 0.8
+     },
+     {
+      "kind": "tablet",
+      "pos": [
+       -4.2,
+       0,
+       0.5
+      ],
+      "rot": [
+       0,
+       0.5,
+       0
+      ],
+      "scale": 0.8
+     },
+     {
+      "kind": "phone",
+      "pos": [
+       4.3,
+       1.9,
+       1
+      ],
+      "rot": [
+       0.05,
+       -0.6,
+       0
+      ],
+      "scale": 0.55
+     }
+    ],
+    "floorY": 0
+   }
+  },
+  "page-track": {
+   "alt": "3D render of a phone fully separated into its repair components",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     -6,
+     4,
+     16
+    ],
+    "look": [
+     0,
+     0,
+     0
+    ],
+    "objects": [
+     {
+      "kind": "phone",
+      "rot": [
+       0.1,
+       -0.8,
+       0.05
+      ],
+      "explode": 1
+     }
+    ],
+    "floorY": -5.5
+   }
+  },
+  "page-contact": {
+   "alt": "3D render of a phone next to a network router",
+   "size": [
+    1400,
+    1400
+   ],
+   "shot": {
+    "cam": [
+     1,
+     4,
+     14
+    ],
+    "look": [
+     0,
+     1,
+     0
+    ],
+    "glow": "#3ee0b0",
+    "objects": [
+     {
+      "kind": "router",
+      "pos": [
+       1.2,
+       0,
+       -0.6
+      ],
+      "rot": [
+       0,
+       -0.5,
+       0
+      ]
+     },
+     {
+      "kind": "phone",
+      "pos": [
+       -2.2,
+       3.0,
+       1
+      ],
+      "rot": [
+       0.08,
+       0.5,
+       0
+      ],
+      "scale": 0.5
+     }
+    ],
+    "floorY": 0
+   }
+  }
+ }
+}
