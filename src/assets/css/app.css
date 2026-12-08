@@ -251,8 +251,10 @@ h2{font-size:clamp(1.9rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.035em}
 
 /* inner page hero */
 .phero.phero--x{position:relative;overflow:hidden;background:#07080c;color:#fff;padding:calc(var(--hdr) + clamp(36px,7vw,90px)) 0 clamp(50px,8vw,110px)}
-.phero__in{display:grid;gap:clamp(28px,5vw,60px);position:relative;z-index:2}
-.phero--media .phero__in{grid-template-columns:1.1fr .9fr;align-items:center}
+.phero__in{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,5vw,60px);position:relative;z-index:2}
+.phero__in>*{min-width:0;max-width:100%}
+.phero__copy>*,.phero__copy .hero-fade{min-width:0;max-width:100%}
+.phero--media .phero__in{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}
 .phero__copy h1{margin:12px 0 18px;font-size:clamp(2.3rem,6vw,5rem)}
 .phero__grid{position:absolute;left:-20%;right:-20%;bottom:-10%;height:70%;background-image:linear-gradient(rgba(122,98,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(122,98,255,.16) 1px,transparent 1px);background-size:70px 70px;transform:perspective(500px) rotateX(64deg);transform-origin:50% 100%;mask-image:linear-gradient(to top,#000 10%,transparent 85%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:gridMove 6s linear infinite;pointer-events:none}
 @keyframes gridMove{to{background-position:0 70px}}
@@ -262,7 +264,7 @@ h2{font-size:clamp(1.9rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.035em}
 .phero__fig{aspect-ratio:1/1;border-radius:28px;box-shadow:0 40px 80px -40px rgba(91,61,245,.6)}
 .phero__tagline{position:absolute;right:0;bottom:-26px;font:600 .66rem/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#8a8f9d}
 .phero .crumbs{color:var(--ink-3)}.phero .crumbs a{color:var(--ink-2)}
-@media (max-width:899px){.phero--media .phero__in{grid-template-columns:1fr}.phero__fig{aspect-ratio:4/3}.phero__tagline{display:none}}
+@media (max-width:899px){.phero--media .phero__in{grid-template-columns:minmax(0,1fr)}.phero__fig{aspect-ratio:4/3}.phero__tagline{display:none}}
 
 /* surfaces */
 .sec--white{background:transparent}
@@ -338,7 +340,6 @@ input[type=date]{color-scheme:dark}
   .ftr li a,.ftr__bottom a,.link,.big-link,.ftr .brand{display:inline-flex;align-items:center;min-height:44px}
   .ftr .socials a{width:44px;height:44px}
   .ftr li{margin:0}
-  .crumbs a{display:inline-block;padding:10px 0}
   .tray .btn{min-height:44px}
   .qty button{width:44px;height:44px}
   .thumbs button{width:32px;height:32px}
@@ -349,3 +350,9 @@ input[type=date]{color-scheme:dark}
 body.menu-open{overflow:hidden}
 .prod .btn{min-height:44px}
 .card h2.h3{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5em}
+
+/* breadcrumb: one baseline for links and text */
+.crumbs{align-items:baseline}
+.crumbs li{display:inline-flex;align-items:baseline}
+.crumbs a{display:inline-block;padding:0}
+.anchor-nav{min-width:0;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
