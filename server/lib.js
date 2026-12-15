@@ -7,10 +7,10 @@ export const LOCK_MS = 10 * 60 * 1000;
 
 export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
-export function send(res, status, body) {
+export function send(res, status, body, cache) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", cache || "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
   res.end(JSON.stringify(body));
 }

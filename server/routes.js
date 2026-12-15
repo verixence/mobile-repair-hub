@@ -163,28 +163,31 @@ async function track(req, res) {
 async function catalog(req, res) {
   requireMethod(req, "GET");
   let list;
-  try { list = await (await store()).read("accessories"); }
+  try { list = await (await store()).read("accessories", { cache: true }); }
   catch (err) {
     console.error("[api/catalog] storage unavailable, serving built-in default (empty catalogue):", err?.name || "", err?.message || err);
-    res.setHeader("Cache-Control", "no-store");
-    return send(res, 200, { items: [], degraded: true });
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30"); res.setHeader("CDN-Cache-Control", "public, s-maxage=30");
+    return send(res, 200, { items: [], degraded: true }, "public, max-age=0, s-maxage=30");
   }
-  res.setHeader("CDN-Cache-Control", "s-maxage=60, stale-while-revalidate=300");
-  send(res, 200, { items: list.filter((x) => x.visible !== false).map(({ id, name, group, description, price, stock }) => ({ id, name, group, description, price, inStock: stock === "" || stock === undefined ? null : Number(stock) > 0 })) });
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=86400");
+  res.setHeader("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=86400");
+  send(res, 200, { items: list.filter((x) => x.visible !== false).map(({ id, name, group, description, price, stock }) => ({ id, name, group, description, price, inStock: stock === "" || stock === undefined ? null : Number(stock) > 0 })) }, "public, max-age=0, s-maxage=60, stale-while-revalidate=86400");
 }
 
+let AUTH_META = { fails: 0, lockedUntil: 0 };
 async function login(req, res) {
   requireMethod(req, "POST"); requireOrigin(req);
   const b = await readBody(req);
   const s = await store();
-  const meta = (await s.read("authMeta")) || { fails: 0, lockedUntil: 0 };
-  if (meta.lockedUntil > Date.now()) return send(res, 429, { error: "Too many wrong attempts. Try again in a few minutes." });
+  // Lockout counters in memory per function instance (best-effort); no Blob reads/writes. Trade-off: resets on cold start, not shared across instances.
+  if (AUTH_META.lockedUntil > Date.now()) return send(res, 429, { error: "Too many wrong attempts. Try again in a few minutes." });
   if (!verifyPin(b.pin)) {
-    const fails = (meta.fails || 0) + 1;
-    await s.write("authMeta", fails >= MAX_FAILS ? { fails: 0, lockedUntil: Date.now() + LOCK_MS } : { fails, lockedUntil: 0 });
+    const fails = (AUTH_META.fails || 0) + 1;
+    AUTH_META = fails >= MAX_FAILS ? { fails: 0, lockedUntil: Date.now() + LOCK_MS } : { fails, lockedUntil: 0 };
+    await new Promise((ok) => setTimeout(ok, Math.min(4000, 300 * 2 ** Math.max(0, fails - 2))));
     return send(res, 401, { error: "Wrong PIN" });
   }
-  if (meta.fails) await s.write("authMeta", { fails: 0, lockedUntil: 0 });
+  AUTH_META = { fails: 0, lockedUntil: 0 };
   setSession(res);
   send(res, 200, { ok: true });
 }

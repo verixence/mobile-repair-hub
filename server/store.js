@@ -25,9 +25,9 @@ async function blobImpl() {
   const jsonPath = (key) => `${PREFIX}/data/${key}.json`;
   const isNotFound = (err) => err && (err instanceof BlobNotFoundError || err.name === "BlobNotFoundError" || err.status === 404);
 
-  async function fetchPrivate(pathname) {
+  async function fetchPrivate(pathname, cache = false) {
     let r;
-    try { r = await get(pathname, { access: "private", useCache: false }); }
+    try { r = await get(pathname, { access: "private", useCache: !!cache }); }
     catch (err) { if (isNotFound(err)) return null; throw err; }
     if (!r || r.statusCode !== 200 || !r.stream) return null;
     const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
@@ -36,8 +36,8 @@ async function blobImpl() {
 
   return {
     kind: "blob",
-    async read(key) {
-      const r = await fetchPrivate(jsonPath(key));
+    async read(key, opts = {}) {
+      const r = await fetchPrivate(jsonPath(key), opts.cache);
       if (!r || !r.body.length) return key === "authMeta" ? null : seedFor(key);
       return JSON.parse(r.body.toString("utf8"));
     },
@@ -49,7 +49,7 @@ async function blobImpl() {
       const r = await put(`${PREFIX}/${path}`, buf, { access: "private", addRandomSuffix: true, contentType: type });
       return { pathname: r.pathname, url: r.url };
     },
-    async getFile(pathname) { return fetchPrivate(pathname); },
+    async getFile(pathname) { return fetchPrivate(pathname, true); },
     async delFiles(urls) { if (urls.length) await del(urls); },
     async listFiles(prefix) {
       const out = []; let cursor;
