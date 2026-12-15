@@ -15,6 +15,41 @@ export function initForms() {
     if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again or WhatsApp us.");
     return data;
   }
+  // ---- Blob-outage fallback for enquiry forms ----
+  // Posts JSON with an ~8s timeout. Validation errors (4xx except 403/408/429) keep the form's normal message.
+  // Any other failure (5xx, 403, 408/429, network error, timeout) shows a polite fallback with WhatsApp (all details prefilled) and call links.
+  const FB_TEXT = "We couldn't save your enquiry online right now. Please send it on WhatsApp or call us; your details are filled in.";
+  async function fbPost(path, body) {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null; const t = ctl && setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin", signal: ctl ? ctl.signal : undefined }); let data = {}; try { data = await r.json(); } catch (_) {} return { ok: r.ok, status: r.status, data }; }
+    finally { if (t) clearTimeout(t); }
+  }
+  const fbIsValidation = (res) => res && res.status >= 400 && res.status < 500 && ![403, 408, 429].includes(res.status);
+  function fbShow(anchor, lines) {
+    if (!anchor) return;
+    let box = anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("lead-fallback") ? anchor.nextElementSibling : null;
+    if (!box) { box = document.createElement("div"); box.className = "lead-fallback"; box.setAttribute("role", "alert"); box.style.cssText = "margin-top:.9rem;padding:.95rem 1.05rem;border:1px solid currentColor;border-radius:12px;font-size:.95rem;line-height:1.5"; anchor.after(box); }
+    box.textContent = ""; const p = document.createElement("p"); p.style.margin = "0 0 .7rem"; p.textContent = FB_TEXT; box.appendChild(p);
+    const row = document.createElement("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:.55rem";
+    const mk = (label, href, cls) => { const el = document.createElement("a"); el.className = cls; el.href = href; if (href.startsWith("https://")) { el.target = "_blank"; el.rel = "noopener noreferrer"; } el.textContent = label; row.appendChild(el); };
+    mk("Send on WhatsApp", waLink(lines), "btn btn--wa");
+    mk("Call +91 96529 81462", "tel:+919652981462", "btn btn--ghost");
+    mk("Call +91 90634 44782", "tel:+919063444782", "btn btn--ghost");
+    box.appendChild(row); box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function fbHide(anchor) { const n = anchor && anchor.nextElementSibling; if (n && n.classList.contains("lead-fallback")) n.remove(); }
+  function fbLines(form, kind, body) {
+    const out = ["Hello Mobile Repair Hub, I would like to send my " + (LABEL[kind] || "enquiry").toLowerCase() + ". It could not be saved on the website, so I am sending it here."];
+    const seen = new Set();
+    for (const el of form.elements) { const k = el.name; if (!k || seen.has(k) || k === "photos" || k === "website" || el.type === "file" || el.type === "submit" || el.type === "hidden") continue; seen.add(k);
+      if (el.type === "checkbox" && k !== "requirements" && !el.checked) continue;
+      let v = body[k]; if (Array.isArray(v)) v = v.join(", "); if (v === true) v = "Yes"; if (v === false) continue; v = String(v == null ? "" : v).trim(); if (!v) continue;
+      const lab = form.querySelector('label[for="' + el.id + '"]'); let l = (lab ? lab.textContent : k).replace("(optional)", "").replace("*", "").trim() || k;
+      out.push(l.charAt(0).toUpperCase() + l.slice(1) + ": " + v); }
+    if (kind === "sales" && Array.isArray(body.items)) out.push(...body.items.map((x) => "- " + x.name + " x " + x.qty));
+    if (Array.isArray(body.photos) && body.photos.length) out.push("Photos: " + body.photos.length + " selected (please attach them on WhatsApp)");
+    return out;
+  }
   const waLink = (lines) => `https://wa.me/${WA_NUM}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
 
   /* photo handling: resize on device before upload */
@@ -100,7 +135,10 @@ export function initForms() {
       if (photos) body.photos = photos.slice();
       btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = photos && photos.length ? "Uploading photos…" : "Sending…";
       try {
-        const res = await api(`/api/submit/${kind}`, body);
+        fbHide(msg);
+        const fr = await fbPost(`/api/submit/${kind}`, body);
+        if (!fr.ok) { const e = new Error(fr.data.error || "Something went wrong. Please try again or WhatsApp us."); e.res = fr; throw e; }
+        const res = fr.data;
         gaEvent("generate_lead", { form: kind });
         const lines = [`Hello Mobile Repair Hub, I've submitted a ${LABEL[kind].toLowerCase()} on your website.`, `Reference: ${res.ref}`];
         if (kind === "repair") lines.push(`Device: ${body.brand} ${body.model}`, `Problem: ${body.problemType}`, body.pickup ? "Pickup: Yes" : "", body.rentalPhone ? "Temporary rental phone: Yes" : "", body.location ? `Location: ${body.location}` : "");
@@ -114,7 +152,9 @@ export function initForms() {
         const done = $(`#done-${kind}`, card); done && done.focus();
         if (kind === "sales") { cart.clear(); }
       } catch (err) {
-        msg.classList.add("err"); msg.textContent = err.message; btn.disabled = false; btn.innerHTML = old;
+        if (!err.res || !fbIsValidation(err.res)) { msg.className = "form__msg"; msg.textContent = ""; fbShow(msg, fbLines(form, kind, body)); }
+        else { msg.classList.add("err"); msg.textContent = err.message; }
+        btn.disabled = false; btn.innerHTML = old;
       }
     });
   });

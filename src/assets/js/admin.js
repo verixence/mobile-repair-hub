@@ -9,7 +9,7 @@
     const r = await fetch(path, { credentials: "same-origin", headers: opts.body ? { "Content-Type": "application/json" } : {}, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined });
     let d = {}; try { d = await r.json(); } catch (_) {}
     if (r.status === 401 && !path.includes("/auth/")) { showLogin(); throw new Error("Session expired. Sign in again."); }
-    if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+    if (!r.ok) throw Object.assign(new Error(d.error || `Request failed (${r.status})`), { status: r.status });
     return d;
   }
   const toast = (m) => { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
@@ -19,7 +19,7 @@
   async function boot() {
     const s = await api("/api/auth/session").catch(() => ({ authenticated: false }));
     if (!s.authenticated) return showLogin();
-    const sc = await api("/api/admin/schema");
+    let sc; try { sc = await api("/api/admin/schema"); } catch (e) { $("#login").hidden = true; $("#app").hidden = false; $("#view").innerHTML = '<p class="form__msg err" role="alert">Storage is temporarily unavailable. Your data is safe; please try again later.</p>'; return; }
     schema = sc.collections; statuses = Object.fromEntries(sc.repairStatuses);
     $("#login").hidden = true; $("#app").hidden = false;
     buildNav(); route();
@@ -29,7 +29,7 @@
     const msg = $("#login-msg"); msg.textContent = "";
     const btn = $("button[type=submit]", e.target); btn.disabled = true;
     try { await api("/api/auth/login", { method: "POST", body: { pin: $("#pin").value } }); $("#pin").value = ""; await boot(); }
-    catch (err) { msg.textContent = err.message; $("#pin").select(); }
+    catch (err) { msg.textContent = err.status >= 500 ? "Storage is temporarily unavailable. Your data is safe; please try again later." : err.message; $("#pin").select(); }
     finally { btn.disabled = false; }
   });
   $("#logout").addEventListener("click", async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); cache = {}; showLogin(); });

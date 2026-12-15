@@ -162,7 +162,13 @@ async function track(req, res) {
 
 async function catalog(req, res) {
   requireMethod(req, "GET");
-  const list = await (await store()).read("accessories");
+  let list;
+  try { list = await (await store()).read("accessories"); }
+  catch (err) {
+    console.error("[api/catalog] storage unavailable, serving built-in default (empty catalogue):", err?.name || "", err?.message || err);
+    res.setHeader("Cache-Control", "no-store");
+    return send(res, 200, { items: [], degraded: true });
+  }
   res.setHeader("CDN-Cache-Control", "s-maxage=60, stale-while-revalidate=300");
   send(res, 200, { items: list.filter((x) => x.visible !== false).map(({ id, name, group, description, price, stock }) => ({ id, name, group, description, price, inStock: stock === "" || stock === undefined ? null : Number(stock) > 0 })) });
 }
